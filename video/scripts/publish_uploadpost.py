@@ -136,21 +136,28 @@ def check():
         print(f"  {p.get('username')}: {', '.join(names) or 'аккаунты не подключены'}")
 
 
+PENDING = {"processing", "pending", "queued", "running", "scheduled", "in_progress", "retrying"}
+
+
 def show_status(data):
-    """One line per platform; returns True when every platform has answered."""
+    """One line per platform; returns (done, failed). A platform is final only when it has
+    succeeded or its status is no longer a working one: `success: false` alone means "not yet"."""
     results = data.get("results") or []
-    done = bool(data.get("completed")) or (results and all("success" in r for r in results))
-    print(f"{data.get('status', '?')}  {data.get('completed', 0)}/{data.get('total', len(results))}", flush=True)
-    failed = False
+    final, failed = [], False
     for r in results:
-        if r.get("success"):
+        st = str(r.get("status", "")).lower()
+        ok = r.get("success") is True or st in ("completed", "success", "published", "done")
+        working = not ok and (st in PENDING or not st)
+        if ok:
             print(f"  {r.get('platform')}: вышло  {r.get('post_url') or r.get('url') or ''}", flush=True)
-        elif "success" in r:
-            failed = True
-            print(f"  {r.get('platform')}: ОШИБКА {r.get('error_code', '')} {r.get('message', '')}", flush=True)
+        elif working:
+            print(f"  {r.get('platform')}: в работе ({st or 'нет статуса'}, попыток {r.get('attempts', 0)})", flush=True)
         else:
-            print(f"  {r.get('platform')}: ждёт", flush=True)
-    return done, failed
+            failed = True
+            print(f"  {r.get('platform')}: ОШИБКА {st} {r.get('error_code', '')} {r.get('message', '')} {r.get('error', '')}", flush=True)
+        final.append(not working)
+    print(f"{data.get('status', '?')}  {data.get('completed', 0)}/{data.get('total', len(results))}  {data.get('message', '')}", flush=True)
+    return bool(results) and all(final), failed
 
 
 def post(a):
