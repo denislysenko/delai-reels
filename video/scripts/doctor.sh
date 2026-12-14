@@ -71,6 +71,12 @@ if [ -n "$(key BUFFER_API_KEY)" ]; then
 else bad buffer "Buffer key" "not set — SERVICES.md → Buffer"
 fi
 
+# Publishing straight to Instagram and YouTube: Upload-Post takes the file itself (no Dropbox, no link).
+if [ -n "$(key UPLOAD_POST_API_KEY)" ]; then
+  R=$(python3 scripts/publish_uploadpost.py check 2>&1) && ok "Upload-Post key" "$(printf '%s' "$R" | head -1 | sed 's/^works: //')" || bad uploadpost "Upload-Post key" "$R"
+else bad uploadpost "Upload-Post key" "not set — SERVICES.md → Upload-Post"
+fi
+
 # MCP servers: what Claude Code itself reports (needs the `claude` CLI on PATH)
 if has claude; then
   LIST=$(cd .. && claude mcp list 2>/dev/null)

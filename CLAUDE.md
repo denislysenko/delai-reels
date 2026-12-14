@@ -33,8 +33,8 @@ python3 scripts/seams.py                          # каждый стык зан
 python3 scripts/matte.py <TITLE_OUT> 2            # вырезка человека для постера
 npx remotion still MyComp /tmp/t.png --frame=N --timeout=120000
 npm run master               # чанковый рендер + звук + loudnorm → out/final-master.mp4
-python3 scripts/publish_dropbox.py upload out/final-master.mp4 <папка>   # ролик в Dropbox → прямая ссылка
-python3 scripts/publish_buffer.py post --video <ссылка> --text out/post.txt [--at ISO|--now]   # пост в Buffer, по умолчанию черновик
+python3 scripts/publish_uploadpost.py post --video out/final-master.mp4 --text out/post.txt [--at ISO --tz Europe/Moscow] [--send]   # Instagram + YouTube; без --send только показывает, что уйдёт
+# запасной путь: publish_dropbox.py upload → publish_buffer.py post (скилл publish, buffer-fallback.md)
 ```
 
 ## Устройство
@@ -45,10 +45,10 @@ python3 scripts/publish_buffer.py post --video <ссылка> --text out/post.tx
 - `video/src/scenes/Title.tsx` — постер ЗА спикером. `scenes/Captions.tsx` — субтитры.
 - `video/src/ui/Footage.tsx` — таблица панч-инов + вырезка человека поверх постера. Без `public/footage.mp4` рисует заглушку.
 - `video/src/ui/Card.tsx` — карточка + `Float` (стикер), `Photo`, `Clip`, `Tag`, библиотека пиктограмм. `ui/Panel.tsx` — плашка, `Reveal`, `TYPE`, `EASE`. `ui/Sfx.tsx` — `Cue`, `Ticks`.
-- `video/scripts/` — `cut.py`, `chunks.py`, `seams.py`, `refs.py`, `variants.py`, `matte.py`, `master.sh`, `cover-sticker.py`, `doctor.sh`, `publish_dropbox.py`, `publish_buffer.py`.
+- `video/scripts/` — `cut.py`, `chunks.py`, `seams.py`, `refs.py`, `variants.py`, `matte.py`, `master.sh`, `cover-sticker.py`, `doctor.sh`, `publish_uploadpost.py`, `publish_dropbox.py`, `publish_buffer.py`.
 - `video/public/sfx/` — звуки пользователя по ролям (`card`, `count`, `end`), если он их выбрал. В проекте их нет.
 - `edits/N/` — архив готовых монтажей (в корне, не в `video/` — tsc компилирует всё, что там найдёт).
-- `SERVICES.md` — подключение ElevenLabs / Higgsfield / 21st.dev и выкладки в Instagram (Buffer + Dropbox).
+- `SERVICES.md` — подключение ElevenLabs / Higgsfield / 21st.dev и выкладки в Instagram и YouTube (Upload-Post; запасной путь Buffer + Dropbox).
 - `.claude/agents/` — субагенты: `script-beats` → `scene-builder` → `audio-agent` → `assembler`.
 
 ## Механика (как устроено и почему — это не вкус)
@@ -100,5 +100,5 @@ python3 scripts/publish_buffer.py post --video <ссылка> --text out/post.tx
 - Ключи — только в `video/.env` (в git не попадает) и, для 21st.dev, в локальной (`--scope local`) настройке MCP. Никогда не печатай ключ, не вставляй его в коммитящиеся файлы (`.mcp.json` — только адреса), не проси прислать ключ в чат. Прислал — не используй, посоветуй отозвать и создать новый.
 - Референсы (`takes/refs/`) — только для разбора: не публикуй их и не вставляй в ролики. Куки браузера для yt-dlp (`COOKIES_FROM`) — только с явного согласия.
 - Генерации ElevenLabs / Higgsfield тратят кредиты: ровно то, что нужно, цена заранее, перед пачкой — спросить.
-- Публикация (Dropbox → Buffer) — сначала черновик; опубликовать или поставить в расписание — только после явного «да» на конкретный пост. Ролик в Dropbox лежит до выхода поста, потом папку удаляем.
-- Ключи Dropbox и Buffer пользователь вписывает в `video/.env` сам, код входа Dropbox тоже (`DROPBOX_AUTH_CODE`), не через чат.
+- Публикация (Upload-Post) — сначала проверка без `--send`; опубликовать или поставить на время — только после явного «да» на конкретный ролик, площадки и время. YouTube по умолчанию `private`. В запасном пути (Dropbox → Buffer) ролик лежит в Dropbox до выхода поста, потом папку удаляем.
+- Ключи Upload-Post, Dropbox и Buffer пользователь вписывает в `video/.env` сам, код входа Dropbox тоже (`DROPBOX_AUTH_CODE`), не через чат.

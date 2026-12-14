@@ -65,6 +65,7 @@
     "elevenlabs": false,
     "higgsfield": false,
     "21st": false,
+    "uploadpost": false,
     "buffer": false,
     "dropbox": false
   }
